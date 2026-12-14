@@ -165,21 +165,12 @@ def read_pdf(file_path: Path):
         if page_text:
             text += page_text + "\n"
 
-    return text        
+    return text
 
-@app.get("/")
-def home():
-    # resume_text = read_pdf(Path("gayathri ai resume.pdf"))
-    # resume =parse_resume(resume_text)
-   
-    return {
-        "message" : "resume parsed"
-    }
 
-@app.post("/chat")
-def chat(request: ChatRequest):
-    answer = ask_candidate(request.question, context)
-    return {"answer": answer}
+BASE_DIR = Path(__file__).parent
+DATA_DIR = BASE_DIR / "data"
+
 
 def load_documents():
     docs = []
@@ -205,10 +196,18 @@ def build_context(documents) -> str:
     return "\n\n".join(parts)
 
 
-    documents = load_documents()
-    print([d["name"] for d in documents])  # shows which files were loaded
-    context = build_context(documents)
-    answer = ask_candidate(body.question, context, body.history)
-    return {
-        "answer":answer
-    }
+# runs once when the server starts
+documents = load_documents()
+print([d["name"] for d in documents])  # shows which files were loaded
+context = build_context(documents)
+
+
+@app.get("/")
+def home():
+    return {"message": "resume parsed"}
+
+
+@app.post("/chat")
+def chat(request: ChatRequest):
+    answer = ask_candidate(request.question, context)
+    return {"answer": answer}
